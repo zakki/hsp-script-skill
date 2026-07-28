@@ -17,33 +17,55 @@ The primary target is the official Windows HSP 3.7 package, which is likely the 
 
 ## Installation
 
-### Codex
+Run the following commands in PowerShell. They clone the repository to `%USERPROFILE%\git\hsp-script-skill` and create a directory junction from each tool's personal skills directory to `skills/`. Creating a junction normally does not require administrator privileges or Developer Mode.
 
-Clone this repository into any working directory, then symlink the repository's `skills/` directory into your Codex skills directory:
+### Codex (Windows)
 
-```bash
-git clone https://github.com/zakki/hsp-script-skill ~/git/hsp-script-skill
-mkdir -p ~/.codex/skills
-ln -s ~/git/hsp-script-skill/skills ~/.codex/skills/hsp-skills
+```powershell
+$repo = Join-Path $HOME "git\hsp-script-skill"
+git clone https://github.com/zakki/hsp-script-skill $repo
+New-Item -ItemType Directory -Force (Join-Path $HOME ".codex\skills")
+New-Item -ItemType Junction `
+  -Path (Join-Path $HOME ".codex\skills\hsp-script") `
+  -Target (Join-Path $repo "skills")
 ```
 
-If `~/.codex/skills/hsp-skills` already exists as a directly cloned repository directory, move it aside or remove it before creating the symlink.
+If `%USERPROFILE%\.codex\skills\hsp-script` already exists, back up anything you need from it before creating the junction.
 
 Restart Codex or reload skills if your environment requires it.
 
-### Claude Code
+### Claude Code (Windows)
 
-Clone this repository into any working directory, then symlink the repository's `skills/` directory into your Claude Code personal skills directory:
+If you have already cloned the repository, omit the `git clone` line.
+
+```powershell
+$repo = Join-Path $HOME "git\hsp-script-skill"
+git clone https://github.com/zakki/hsp-script-skill $repo
+New-Item -ItemType Directory -Force (Join-Path $HOME ".claude\skills")
+New-Item -ItemType Junction `
+  -Path (Join-Path $HOME ".claude\skills\hsp-script") `
+  -Target (Join-Path $repo "skills")
+```
+
+The skill is recognized as `%USERPROFILE%\.claude\skills\hsp-script\SKILL.md` and is available across all projects. To use it on a per-project basis, create the junction at `.claude\skills\hsp-script` in the project root instead of the personal skills directory.
+
+Changes to `SKILL.md` are picked up live within the current session (no restart needed). A restart is only required when creating the junction for the first time.
+
+### macOS / Linux
+
+On macOS or Linux, symlink the repository's `skills/` directory into each tool's personal skills directory:
 
 ```bash
 git clone https://github.com/zakki/hsp-script-skill ~/git/hsp-script-skill
+
+# Codex
+mkdir -p ~/.codex/skills
+ln -s ~/git/hsp-script-skill/skills ~/.codex/skills/hsp-script
+
+# Claude Code
 mkdir -p ~/.claude/skills
 ln -s ~/git/hsp-script-skill/skills ~/.claude/skills/hsp-script
 ```
-
-The skill is recognized as `~/.claude/skills/hsp-script/SKILL.md` and is available across all projects. To use on a per-project basis, symlink into the project-root `.claude/skills/` instead of `~/.claude/skills/`.
-
-Changes to `SKILL.md` are picked up live within the current session (no restart needed). A restart is only required when creating the symlink for the first time.
 
 ## Usage
 
@@ -77,4 +99,4 @@ Create a touch input sample for OpenHSP sample/hsp3dish.
 
 ## Notes
 
-Both Codex and Claude Code should load the `skills/` directory, not the repository root. Point the symlink to `hsp-script-skill/skills/`, not to the repository root.
+Both Codex and Claude Code should load the `skills/` directory, not the repository root. Point the junction or symlink to `hsp-script-skill/skills/`, not to the repository root.
