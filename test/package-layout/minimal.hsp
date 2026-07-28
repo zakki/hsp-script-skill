@@ -1,0 +1,4 @@
+#include "hspdef.as"
+
+mes "package layout ok"
+end

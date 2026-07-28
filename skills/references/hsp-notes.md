@@ -4,6 +4,9 @@
 
 Use the official Windows HSP 3.7 package as the main assumption for user-facing scripts. In that layout:
 
+- The full-set installer normally uses `C:\hsp37` for HSP 3.7. An existing HSP 3.6 installation is commonly under `C:\hsp36`. Treat these as discovery candidates, not guaranteed paths; honor a user-provided package root first.
+- When both versions are installed, prefer the HSP 3.7 package unless the user explicitly targets 3.6 compatibility.
+- Keep the compiler, runtime, `common/`, help, and samples tied to one package root. For example, do not compile with the 3.7 `hspcmp.exe` while passing the 3.6 `common/` directory.
 - `hsed3.exe` / `hsed3_en.exe`: HSP Script Editor.
 - `hspcmp.exe`: compiler.
 - `hsp3.exe`, `hsp3_64.exe`, `hsp3utf.exe`: standard desktop runtimes.
@@ -295,6 +298,7 @@ Use `stick` for bundled cursor/button state and `getkey` for explicit character 
 Use packaged `hsphelp/*.hs` files as the local command reference when exact syntax, parameters, or key-code tables matter. Do not assume the path is stable. Prefer, in order:
 
 - A user-provided HSP package or OpenHSP path.
+- The standard Windows installer locations `C:\hsp37` and then `C:\hsp36`, when present.
 - Nearby project/package directories containing `hsphelp/`.
 - Common local source/package layouts such as `OpenHSP/hsphelp`, `OpenHSP/tmp/hsp37/hsphelp`, or package-root `hsphelp`.
 
@@ -303,9 +307,15 @@ Use tools that fit the user's environment. On Windows, do not assume Unix tools 
 PowerShell search pattern:
 
 ```powershell
+$roots = @($env:HSP_ROOT, "C:\hsp37", "C:\hsp36") |
+  Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+$root = $roots | Select-Object -First 1
+
 Get-ChildItem -Path $root -Recurse -Filter *.hs |
   Where-Object { $_.FullName -match '\\hsphelp\\' }
 ```
+
+If no candidate exists, ask for the package root instead of searching the whole drive. Once a root is selected, derive tools and content from that same root, such as `$root\hspcmp.exe`, `$root\common`, `$root\hsphelp`, and `$root\sample`.
 
 Unix-like shell pattern, when those tools are available:
 
