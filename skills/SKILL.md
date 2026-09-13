@@ -24,6 +24,8 @@ description: Use when writing, editing, reviewing, debugging, or explaining Hot 
 - Keep one main action per line. Avoid packing unrelated commands into colon-separated one-liners in new code.
 - Use explicit initialization for screen, font, color, assets, arrays, and loop counters so generated examples run predictably.
 - For HSP3Dish/HGIMG4, include the correct common header and follow sample structure from package-root `sample/hsp3dish`, `sample/hgimg4`, or `common/*.as`.
+- Use a consistent prefix (e.g. `p_`) for parameters in `#deffunc` and `#defcfunc` to avoid name collisions (`error 26`) with variables in the same module.
+- Avoid naming variables after built-in commands (e.g. `line`, `pos`, `color`) or `#const`/`#define` identifiers. HSP is case-insensitive, so `#const MAX 10` also replaces `max = ...`.
 
 ## Output Expectations
 
@@ -31,10 +33,13 @@ When creating a script from scratch, provide a complete runnable `.hsp` unless t
 
 When reviewing or debugging HSP code, lead with concrete syntax/runtime risks, then give a corrected snippet. Be careful with:
 
-- `repeat`/`loop` nesting and `cnt` scope.
+- `repeat`/`loop` nesting, `cnt` scope, and never calling `return` directly inside a `repeat` loop (destroys the internal loop stack, causing `error 30`; exit via `break` or a flag first).
+- Using `break`/`continue` only with `repeat` loops; use `_break`/`_continue` inside macro loops (`while...wend`, `do...until`, `for...next`).
 - `if` syntax and multi-command branches.
 - Array dimensions and implicit type changes.
 - `#deffunc`/`#defcfunc` parameter types, especially `var`, `array`, and `local`.
+- `#defcfunc` cannot be called as a standalone statement; design side-effecting commands with `#deffunc` and return status via `return val` (`stat`).
+- Passing non-variable expressions to commands requiring variables (e.g. `peek(str_param, 0)` requires an actual variable, not an expression or temporary argument).
 - String concatenation, numeric conversion, and system variables.
 - Asset paths relative to the script, Windows HSP package layout, or OpenHSP sample layout.
 - Runtime-specific commands that do not exist in HSPCL, HSP3Dish, or HGIMG4.

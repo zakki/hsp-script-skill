@@ -141,6 +141,14 @@ b = peek(a, 2)      ; b = 67 ('C')
 poke a, 3, 0        ; truncate to "ABC"
 ```
 
+The first argument of `peek(var, index)` must be an actual variable reference. Passing an expression, function result, or a value parameter directly (e.g. `str p_text` in `#defcfunc`) causes `error 23: Variable required`. Copy the value into a local variable first:
+
+```hsp
+#defcfunc char_at str p_text, int p_idx, local tmp_s
+    tmp_s = p_text
+    return peek(tmp_s, p_idx)
+```
+
 **Memory notepad commands** — for multi-line text stored in one variable:
 
 ```hsp
@@ -192,6 +200,27 @@ Parameter-type reminders:
 - `local` in a parameter list is not a caller argument. It declares a temporary variable initialized for each call and discarded on return. Put it at the end of the parameter list.
 - `#deffunc local name` and `#defcfunc local name` are different: this `local` makes the command/function name module-scoped. Call it as `name@module(...)`.
 - For module internals, variables often appear with module qualification such as `value@module`; follow nearby module style instead of guessing scope rules.
+
+**Parameter naming and collision (`error 26`):**
+
+Variables used inside a module become module-scoped variables. If a subsequent `#deffunc` or `#defcfunc` in the same module reuses that variable name as a parameter, the compiler raises `error 26: parameter name already in use`. To prevent this, adopt a consistent prefix such as `p_` for all parameters (e.g., `p_target`, `p_value`).
+
+**Invocation style — `#deffunc` vs `#defcfunc`:**
+
+`#defcfunc` creates functions that can **only** be evaluated within expressions (e.g., `res = calc(...)` or `if check(...) { ... }`). Calling a `#defcfunc` as a standalone command statement results in a `Syntax error`. For operations that perform actions or side effects, use `#deffunc` and pass exit codes or results via `return <val>`, which the caller accesses through the system variable `stat`:
+
+```hsp
+#deffunc try_action int p_id
+    if p_id < 0 : return -1
+    ; perform action...
+    return 1
+
+; Caller side:
+try_action 42
+if stat <= 0 {
+    mes "Action failed"
+}
+```
 
 ## Common Patterns
 
@@ -383,3 +412,30 @@ Encoding varies by source. OpenHSP repository files are often UTF-8, while Windo
   ```
 
   The same trap applies to any `stick` bit that is not a power of 2 that matches the boolean result (1). Always test each bit flag separately with its own `if key & <bit>` guard.
+- **Do not assume case-sensitivity separates constants from variables:**
+  HSP is completely case-insensitive for all identifiers. In C/C++, `MAX_LEN` (macro) and `max_len` (variable) coexist cleanly. In HSP, `#const MAX_LEN 10` or `#define MAX_LEN 10` will replace any occurrence of `max_len` during preprocessing. If a script later does `max_len = 5`, it expands to `10 = 5` and fails with `Syntax error`. Use domain prefixes for constants (e.g. `KIND_*`, `MAT_*`) and distinct variable names. Likewise, avoid using built-in command names (e.g. `line`, `pos`, `color`) as variable names.
+- **Never `return` directly from within a `repeat ... loop`:**
+  Calling `return` from inside a `repeat` block bypasses the normal loop completion and leaves HSP's internal loop stack un-popped. This corrupts subsequent routine calls and argument resolution, frequently manifesting as `error 30: Invalid parameter name` on later function invocations. Always exit the loop with `break` or a status flag first:
+
+  ```hsp
+  ; Wrong — corrupts internal repeat stack:
+  #defcfunc find_item array p_arr, int p_len, int p_target
+      repeat p_len
+          if p_arr(cnt) == p_target : return cnt
+      loop
+      return -1
+
+  ; Correct — exit loop before returning:
+  #defcfunc find_item array p_arr, int p_len, int p_target, local res
+      res = -1
+      repeat p_len
+          if p_arr(cnt) == p_target {
+              res = cnt
+              break
+          }
+      loop
+      return res
+  ```
+
+- **Use `_break` and `_continue` in macro loops (`while`, `do`, `for`):**
+  The standard `break` and `continue` commands operate only on native `repeat ... loop` constructs. Control flow structures provided by standard preprocessor macros in `hspdef.as` (`while ... wend`, `do ... until`, `for ... next`) provide `_break` and `_continue` (with a leading underscore). Calling `continue` inside a `while` loop that is nested within a `repeat` loop will jump to the next iteration of the outer `repeat` loop instead.
