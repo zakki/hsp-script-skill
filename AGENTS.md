@@ -1,6 +1,6 @@
 # Agent Development Notes
 
-This repository develops the `hsp-script` Codex skill. Keep skill changes evidence-driven and avoid rewriting guidance from guesswork.
+This repository develops the `hsp-script` skill (for Codex, Claude Code, Antigravity, and Gemini CLI). Keep skill changes evidence-driven and avoid rewriting guidance from guesswork.
 
 ## Development Policy
 

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "hsp-script",
+  "displayName": "HSP Script",
+  "version": "1.0.0",
+  "description": "Write, edit, review, debug, and explain Hot Soup Processor (HSP3/OpenHSP) scripts.",
+  "author": {
+    "name": "zakki",
+    "url": "https://github.com/zakki"
+  },
+  "repository": "https://github.com/zakki/hsp-script-skill",
+  "homepage": "https://github.com/zakki/hsp-script-skill",
+  "suggestedPrompts": [
+    "HSP3で簡単な時計スクリプトを書いて",
+    "この .hsp ファイルの構文ミスをレビューして",
+    "OpenHSPのsample/hsp3dish向けにタッチ入力のサンプルを作って"
+  ]
+}
