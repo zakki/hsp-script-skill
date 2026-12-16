@@ -17,119 +17,65 @@ HSP3/OpenHSP のスクリプトを書く・直す・レビューする・説明�
 
 ## インストール
 
-以下のコマンドは PowerShell で実行してください。リポジトリを `%USERPROFILE%\git\hsp-script-skill` に clone し、各ツールの personal skills ディレクトリから `skills/` へのディレクトリ・ジャンクションを作成します。ジャンクションの作成には通常、管理者権限や開発者モードは必要ありません。
+### クイックインストール
 
-### Codex（Windows）
+| ツール | コマンド |
+|---|---|
+| Claude Code | `/plugin install hsp-script --marketplace zakki/hsp-script-skill` |
+| Antigravity | `agy plugin install https://github.com/zakki/hsp-script-skill` |
+| Gemini CLI | `gemini skills install https://github.com/zakki/hsp-script-skill` |
+| Codex CLI | `codex plugin marketplace add zakki/hsp-script-skill`<br>`codex plugin add hsp-script@hsp-script-skill` |
 
-```powershell
-$repo = Join-Path $HOME "git\hsp-script-skill"
-git clone https://github.com/zakki/hsp-script-skill $repo
-New-Item -ItemType Directory -Force (Join-Path $HOME ".codex\skills")
-New-Item -ItemType Junction `
-  -Path (Join-Path $HOME ".codex\skills\hsp-script") `
-  -Target (Join-Path $repo "skills")
-```
+- Codex CLI: `codex plugin` に対応したバージョンで、上記の2コマンドをターミナルから順に実行します。1つ目が marketplace の登録、2つ目がプラグインのインストールです。インストール後は新しいセッションを開始してください。セッション内の `/plugins` でも登録済み marketplace のプラグインを管理できます。IDE 拡張などプラグイン未対応の環境では、下記の手動インストールまたは `skill-installer` を利用してください。
+- Claude Code: セッション内で上記を実行します。ターミナルからは `claude plugin install hsp-script --marketplace zakki/hsp-script-skill` でも同じです。更新は `/plugin marketplace update` で取得します（反映には再起動が必要）。
+- Gemini CLI: プロジェクト単位でインストールする場合は `--scope workspace` を付けます。対話セッション中は `/skills list`・`/skills reload` で認識状況の確認・再読み込みができます。
 
-すでに `%USERPROFILE%\.codex\skills\hsp-script` が存在する場合は、必要な内容を退避してからジャンクションを作成してください。
+### 手動インストール（ローカル clone を直接使う場合）
 
-環境によっては、Codex の再起動または skill の再読み込みが必要です。
+リポジトリを clone し、各ツールの skills ディレクトリに `hsp-script` という名前で、リポジトリ内の `skills/` ディレクトリへのリンクを作成します。リンク先はリポジトリのルートではなく `skills/` にしてください。clone 内の変更がそのまま反映されるため、skill 自体を開発する場合にも使えます。
 
-### Claude Code（Windows）
+| ツール | 個人用（全プロジェクト） | プロジェクト単位 |
+|---|---|---|
+| Codex | `~/.codex/skills/hsp-script` | `.agents/skills/hsp-script` |
+| Claude Code | `~/.claude/skills/hsp-script` | `.claude/skills/hsp-script` |
+| Antigravity | `~/.gemini/config/skills/hsp-script` | `.agents/skills/hsp-script` |
+| Gemini CLI | `~/.gemini/skills/hsp-script` | `.gemini/skills/hsp-script` |
 
-すでにリポジトリを clone 済みの場合、`git clone` の行は省略できます。
+`~` は Windows では `%USERPROFILE%` です。Codex・Antigravity・Gemini CLI は共通パス `~/.agents/skills/hsp-script` も認識するため、併用時はここに1つだけリンクを作成して共有できます。旧バージョンの Antigravity IDE は `~/.gemini/antigravity/skills/hsp-script` を使用します。
 
-```powershell
-$repo = Join-Path $HOME "git\hsp-script-skill"
-git clone https://github.com/zakki/hsp-script-skill $repo
-New-Item -ItemType Directory -Force (Join-Path $HOME ".claude\skills")
-New-Item -ItemType Junction `
-  -Path (Join-Path $HOME ".claude\skills\hsp-script") `
-  -Target (Join-Path $repo "skills")
-```
-
-`%USERPROFILE%\.claude\skills\hsp-script\SKILL.md` として認識され、すべてのプロジェクトで有効になります。プロジェクト単位で使う場合は、personal skills ディレクトリの代わりにプロジェクトルートの `.claude\skills\hsp-script` へジャンクションを作成してください。
-
-`SKILL.md` の変更はセッション中にライブで反映されます（再起動不要）。新規作成した場合のみ Claude Code の再起動が必要です。
-
-### Antigravity（Windows）
-
-Antigravity CLI（`agy`）がある場合は、プラグインとして1コマンドでインストールできます（`git clone` やジャンクション作成は不要です）。
-
-```powershell
-agy plugin install https://github.com/zakki/hsp-script-skill
-```
-
-手動でスキルディレクトリに配置する場合（リポジトリを clone 済みなら `git clone` の行は省略できます）：
+Windows（PowerShell）の例（Codex）。ジャンクションの作成には通常、管理者権限や開発者モードは不要です。他のツールでは `$dest` を上表のパスに置き換えてください。
 
 ```powershell
 $repo = Join-Path $HOME "git\hsp-script-skill"
+$dest = Join-Path $HOME ".codex\skills\hsp-script"
 git clone https://github.com/zakki/hsp-script-skill $repo
-New-Item -ItemType Directory -Force (Join-Path $HOME ".gemini\config\skills")
-New-Item -ItemType Junction `
-  -Path (Join-Path $HOME ".gemini\config\skills\hsp-script") `
-  -Target (Join-Path $repo "skills")
+New-Item -ItemType Directory -Force (Split-Path $dest)
+New-Item -ItemType Junction -Path $dest -Target (Join-Path $repo "skills")
 ```
 
-プロジェクト単位で使う場合は、プロジェクトルートの `.agents\skills\hsp-script` へジャンクションを作成してください。旧バージョンの Antigravity IDE でグローバルスキルを配置する場合は `%USERPROFILE%\.gemini\antigravity\skills\hsp-script` を使用します。
-
-### Gemini CLI（Windows）
-
-Gemini CLI のコマンドで直接インストールできます（`git clone` やジャンクション作成は不要です）。
-
-```powershell
-gemini skills install https://github.com/zakki/hsp-script-skill
-```
-
-プロジェクト単位でインストールする場合は `--scope workspace` を付けます。ローカルに clone したリポジトリの変更を即座に反映したい場合は、`gemini skills link $repo` を実行するか、`%USERPROFILE%\.gemini\skills\hsp-script`（プロジェクト単位は `.gemini\skills\hsp-script` または `.agents\skills\hsp-script`）へジャンクションを作成してください。
-
-対話セッション中の一覧確認や再読み込みには `/skills list`・`/skills reload` が使えます。
-
-### 共通パス（Codex / Antigravity / Gemini CLI 併用時）
-
-Codex・Antigravity・Gemini CLI はいずれも `%USERPROFILE%\.agents\skills\hsp-script`（macOS / Linux では `~/.agents/skills/hsp-script`、プロジェクト単位は `.agents/skills/hsp-script`）を共通のスキル配置先として認識します。複数ツールを併用する場合は、このパスへ1つだけジャンクションまたはシンボリックリンクを作成して共有することもできます（Claude Code は `.claude/skills/` を使用します）。
-
-### macOS / Linux
-
-Antigravity CLI・Gemini CLI は直接インストールできます。
-
-```bash
-# Antigravity
-agy plugin install https://github.com/zakki/hsp-script-skill
-
-# Gemini CLI
-gemini skills install https://github.com/zakki/hsp-script-skill
-```
-
-手動でシンボリックリンクを作成してローカルリポジトリを追従させる場合は、リポジトリ内の `skills/` ディレクトリを各ツールの skills ディレクトリへリンクします。
+macOS / Linux の例（Codex）:
 
 ```bash
 git clone https://github.com/zakki/hsp-script-skill ~/git/hsp-script-skill
-
-# Codex
 mkdir -p ~/.codex/skills
 ln -s ~/git/hsp-script-skill/skills ~/.codex/skills/hsp-script
-
-# Claude Code
-mkdir -p ~/.claude/skills
-ln -s ~/git/hsp-script-skill/skills ~/.claude/skills/hsp-script
-
-# Antigravity（手動リンクする場合）
-mkdir -p ~/.gemini/config/skills
-ln -s ~/git/hsp-script-skill/skills ~/.gemini/config/skills/hsp-script
-
-# Gemini CLI（ローカルをリンクする場合）
-gemini skills link ~/git/hsp-script-skill
-# または手動リンク:
-# mkdir -p ~/.gemini/skills
-# ln -s ~/git/hsp-script-skill/skills ~/.gemini/skills/hsp-script
 ```
+
+すでにリンク先のパスが存在する場合は、必要な内容を退避してから作成してください。環境によっては、ツールの再起動または skill の再読み込みが必要です。
+
+補足:
+
+- Codex で skill 単体を導入する場合は、セッション内で `$skill-installer https://github.com/zakki/hsp-script-skill/tree/main/skills --name hsp-script` と入力する方法もあります。認識されない場合は Codex を再起動してください。
+- Gemini CLI は `gemini skills link <clone したディレクトリ>` でもローカル clone をリンクできます（リポジトリのルートを指定）。
+- Claude Code では、`SKILL.md` の変更はセッション中にライブで反映されます。リンクを新規作成した場合のみ再起動が必要です。プラグインとして読み込んで試す場合は `claude --plugin-dir <clone したディレクトリ>` も使えます。
 
 ## 使い方
 
 プロンプト内で HSP、HSP3、OpenHSP、`.hsp`、`.as` などに触れると、このskillが自動で選択・読み込みされます。明示的に呼び出すこともできます。
 
-- Codex: `Use $hsp-script to write a small HSP3 windowed sample.`
-- Claude Code / Antigravity: `/hsp-script`
+- Codex: プラグインとしてインストールした場合は `Use $hsp-script:hsp-script to write a small HSP3 windowed sample.`、skill 単体で導入した場合は `Use $hsp-script to write a small HSP3 windowed sample.`
+- Claude Code: `/hsp-script:hsp-script`（プラグインとしてインストールした場合）、`/hsp-script`（手動でリンクした場合）
+- Antigravity: `/hsp-script`
 - Gemini CLI: プロンプト内で HSP / `.hsp` に言及して自動適用（`/skills list` で認識状況を確認可能）
 
 プロンプト例:
@@ -150,11 +96,9 @@ OpenHSPのsample/hsp3dish向けにタッチ入力のサンプルを作って
 
 - `AGENTS.md`: このskill自体を開発・更新するエージェント向けの方針。
 - `plugin.json`: Antigravity の `agy plugin install` 向けプラグインマニフェスト。
+- `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`: Claude Code・Codex 共用のプラグイン／マーケットプレイス用マニフェスト。
 - `skills/SKILL.md`: skill定義と発火条件。
 - `skills/references/hsp-notes.md`: HSPの構文メモ、コード例、ランタイム別の注意点、OpenHSPリポジトリの配置メモ。
 - `skills/agents/openai.yaml`: Codex 向けのUIメタデータ。
+- `test/plugin-install/`: Codex の marketplace 登録・インストール・skill 認識を一時環境で確認するテスト。
 - `README.en.md`: 英語版README。
-
-## 注意
-
-手動でジャンクションまたはシンボリックリンクを作成する場合、いずれのツールもリポジトリ本体ではなく `skills/` ディレクトリがスキルとして読み込まれる構成です。リンクの向き先は、リポジトリ本体ではなく `hsp-script-skill/skills/` にしてください（`agy plugin install`、`gemini skills install`、`gemini skills link` を使う場合はリポジトリ URL またはルートディレクトリを指定できます）。

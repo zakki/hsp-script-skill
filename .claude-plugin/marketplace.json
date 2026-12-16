@@ -1,0 +1,14 @@
+{
+  "name": "hsp-script-skill",
+  "owner": {
+    "name": "zakki"
+  },
+  "description": "Hot Soup Processor (HSP3/OpenHSP) scripting skill.",
+  "plugins": [
+    {
+      "name": "hsp-script",
+      "source": "./",
+      "description": "Write, edit, review, debug, and explain HSP3/OpenHSP scripts."
+    }
+  ]
+}

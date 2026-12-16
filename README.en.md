@@ -17,119 +17,65 @@ The primary target is the official Windows HSP 3.7 package, which is likely the 
 
 ## Installation
 
-Run the following commands in PowerShell. They clone the repository to `%USERPROFILE%\git\hsp-script-skill` and create a directory junction from each tool's personal skills directory to `skills/`. Creating a junction normally does not require administrator privileges or Developer Mode.
+### Quick Install
 
-### Codex (Windows)
+| Tool | Command |
+|---|---|
+| Claude Code | `/plugin install hsp-script --marketplace zakki/hsp-script-skill` |
+| Antigravity | `agy plugin install https://github.com/zakki/hsp-script-skill` |
+| Gemini CLI | `gemini skills install https://github.com/zakki/hsp-script-skill` |
+| Codex CLI | `codex plugin marketplace add zakki/hsp-script-skill`<br>`codex plugin add hsp-script@hsp-script-skill` |
 
-```powershell
-$repo = Join-Path $HOME "git\hsp-script-skill"
-git clone https://github.com/zakki/hsp-script-skill $repo
-New-Item -ItemType Directory -Force (Join-Path $HOME ".codex\skills")
-New-Item -ItemType Junction `
-  -Path (Join-Path $HOME ".codex\skills\hsp-script") `
-  -Target (Join-Path $repo "skills")
-```
+- Codex CLI: use a version that supports `codex plugin` and run the two commands above in order from a terminal. The first registers the marketplace; the second installs the plugin. Start a new session after installation. You can also manage plugins from registered marketplaces with `/plugins` inside a session. For environments without plugin support, such as the IDE extension, use manual installation or `skill-installer` below.
+- Claude Code: run the command inside a session, or `claude plugin install hsp-script --marketplace zakki/hsp-script-skill` from a terminal. Fetch updates with `/plugin marketplace update` (restart to apply).
+- Gemini CLI: pass `--scope workspace` to install only for the current project. In an interactive session, use `/skills list` and `/skills reload` to inspect and rescan skills.
 
-If `%USERPROFILE%\.codex\skills\hsp-script` already exists, back up anything you need from it before creating the junction.
+### Manual Installation (using a local clone directly)
 
-Restart Codex or reload skills if your environment requires it.
+Clone the repository and create a link named `hsp-script` in the tool's skills directory that points to the repository's `skills/` directory. Point it at `skills/`, not the repository root. Changes in the clone take effect directly, so this is also the setup for developing the skill itself.
 
-### Claude Code (Windows)
+| Tool | Personal (all projects) | Per project |
+|---|---|---|
+| Codex | `~/.codex/skills/hsp-script` | `.agents/skills/hsp-script` |
+| Claude Code | `~/.claude/skills/hsp-script` | `.claude/skills/hsp-script` |
+| Antigravity | `~/.gemini/config/skills/hsp-script` | `.agents/skills/hsp-script` |
+| Gemini CLI | `~/.gemini/skills/hsp-script` | `.gemini/skills/hsp-script` |
 
-If you have already cloned the repository, omit the `git clone` line.
+On Windows, `~` is `%USERPROFILE%`. Codex, Antigravity, and Gemini CLI also discover the shared path `~/.agents/skills/hsp-script`, so one link there can serve all three. Older standalone Antigravity IDE setups use `~/.gemini/antigravity/skills/hsp-script`.
 
-```powershell
-$repo = Join-Path $HOME "git\hsp-script-skill"
-git clone https://github.com/zakki/hsp-script-skill $repo
-New-Item -ItemType Directory -Force (Join-Path $HOME ".claude\skills")
-New-Item -ItemType Junction `
-  -Path (Join-Path $HOME ".claude\skills\hsp-script") `
-  -Target (Join-Path $repo "skills")
-```
-
-The skill is recognized as `%USERPROFILE%\.claude\skills\hsp-script\SKILL.md` and is available across all projects. To use it on a per-project basis, create the junction at `.claude\skills\hsp-script` in the project root instead of the personal skills directory.
-
-Changes to `SKILL.md` are picked up live within the current session (no restart needed). A restart is only required when creating the junction for the first time.
-
-### Antigravity (Windows)
-
-If you have the Antigravity CLI (`agy`), you can install this repository directly as a plugin (no manual `git clone` or junction required):
-
-```powershell
-agy plugin install https://github.com/zakki/hsp-script-skill
-```
-
-To install manually as a skill directory (omit `git clone` if you have already cloned the repository):
+Windows (PowerShell) example for Codex. Creating a junction normally does not require administrator privileges or Developer Mode. For other tools, replace `$dest` with a path from the table.
 
 ```powershell
 $repo = Join-Path $HOME "git\hsp-script-skill"
+$dest = Join-Path $HOME ".codex\skills\hsp-script"
 git clone https://github.com/zakki/hsp-script-skill $repo
-New-Item -ItemType Directory -Force (Join-Path $HOME ".gemini\config\skills")
-New-Item -ItemType Junction `
-  -Path (Join-Path $HOME ".gemini\config\skills\hsp-script") `
-  -Target (Join-Path $repo "skills")
+New-Item -ItemType Directory -Force (Split-Path $dest)
+New-Item -ItemType Junction -Path $dest -Target (Join-Path $repo "skills")
 ```
 
-To use it on a per-project basis, create the junction at `.agents\skills\hsp-script` in the project root. For older standalone Antigravity IDE setups that read global skills from the legacy path, use `%USERPROFILE%\.gemini\antigravity\skills\hsp-script`.
-
-### Gemini CLI (Windows)
-
-Install directly with the Gemini CLI (no manual `git clone` or junction required):
-
-```powershell
-gemini skills install https://github.com/zakki/hsp-script-skill
-```
-
-Pass `--scope workspace` to install only for the current project. To track updates from a local clone immediately, run `gemini skills link $repo`, or create a junction at `%USERPROFILE%\.gemini\skills\hsp-script` (`.gemini\skills\hsp-script` or `.agents\skills\hsp-script` for workspace scope).
-
-Inside an interactive session, use `/skills list` to inspect discovered skills and `/skills reload` to rescan.
-
-### Shared Path (Codex / Antigravity / Gemini CLI)
-
-Codex, Antigravity, and Gemini CLI all discover skills under `%USERPROFILE%\.agents\skills\hsp-script` (`~/.agents/skills/hsp-script` on macOS/Linux, or `.agents/skills/hsp-script` per project). If you use multiple of those tools together, you can link `skills/` once to that shared directory instead of per-tool directories (Claude Code still uses `.claude/skills/`).
-
-### macOS / Linux
-
-Antigravity CLI and Gemini CLI support direct installation:
-
-```bash
-# Antigravity
-agy plugin install https://github.com/zakki/hsp-script-skill
-
-# Gemini CLI
-gemini skills install https://github.com/zakki/hsp-script-skill
-```
-
-To link a local clone directly, symlink the repository's `skills/` directory into each tool's personal skills directory:
+macOS / Linux example for Codex:
 
 ```bash
 git clone https://github.com/zakki/hsp-script-skill ~/git/hsp-script-skill
-
-# Codex
 mkdir -p ~/.codex/skills
 ln -s ~/git/hsp-script-skill/skills ~/.codex/skills/hsp-script
-
-# Claude Code
-mkdir -p ~/.claude/skills
-ln -s ~/git/hsp-script-skill/skills ~/.claude/skills/hsp-script
-
-# Antigravity (manual symlink)
-mkdir -p ~/.gemini/config/skills
-ln -s ~/git/hsp-script-skill/skills ~/.gemini/config/skills/hsp-script
-
-# Gemini CLI (link local clone)
-gemini skills link ~/git/hsp-script-skill
-# Or manual symlink:
-# mkdir -p ~/.gemini/skills
-# ln -s ~/git/hsp-script-skill/skills ~/.gemini/skills/hsp-script
 ```
+
+If the destination path already exists, back up anything you need from it first. Restart the tool or reload skills if your environment requires it.
+
+Notes:
+
+- To install just the skill in Codex, you can also enter `$skill-installer https://github.com/zakki/hsp-script-skill/tree/main/skills --name hsp-script` in a session. Restart Codex if it does not appear.
+- Gemini CLI can also link a local clone with `gemini skills link <clone-dir>` (pass the repository root).
+- In Claude Code, changes to `SKILL.md` are picked up live within a session; a restart is only needed after creating the link. To try the plugin form from a local clone, use `claude --plugin-dir <clone-dir>`.
 
 ## Usage
 
 Mention HSP, HSP3, OpenHSP, `.hsp`, or `.as` work in your prompt so the agent activates this skill automatically. You can also invoke it explicitly where supported:
 
-- Codex: `Use $hsp-script to write a small HSP3 windowed sample.`
-- Claude Code / Antigravity: `/hsp-script`
+- Codex: `Use $hsp-script:hsp-script to write a small HSP3 windowed sample.` for a plugin install, or `Use $hsp-script to write a small HSP3 windowed sample.` for a standalone skill install.
+- Claude Code: `/hsp-script:hsp-script` (plugin install) or `/hsp-script` (manual link)
+- Antigravity: `/hsp-script`
 - Gemini CLI: Trigger automatically by mentioning HSP / `.hsp` (check status with `/skills list`)
 
 Example prompts:
@@ -150,11 +96,9 @@ Create a touch input sample for OpenHSP sample/hsp3dish.
 
 - `AGENTS.md`: Development policy for agents updating this skill repository.
 - `plugin.json`: Antigravity plugin manifest for `agy plugin install`.
+- `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`: Shared Claude Code / Codex plugin and marketplace manifests.
 - `skills/SKILL.md`: Skill instructions and trigger description.
 - `skills/references/hsp-notes.md`: HSP syntax notes, examples, runtime guidance, and OpenHSP repository hints.
 - `skills/agents/openai.yaml`: UI metadata for Codex skill lists.
+- `test/plugin-install/`: Checks Codex marketplace registration, installation, and skill discovery in a temporary environment.
 - `README.md`: Japanese README.
-
-## Notes
-
-When creating manual junctions or symlinks, every tool should load the `skills/` directory rather than the repository root. Point the junction or symlink to `hsp-script-skill/skills/`, not to the repository root (`agy plugin install`, `gemini skills install`, and `gemini skills link` accept the repository URL or root directory directly).

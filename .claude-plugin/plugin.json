@@ -1,0 +1,12 @@
+{
+  "name": "hsp-script",
+  "version": "1.0.0",
+  "description": "Write, edit, review, debug, and explain Hot Soup Processor (HSP3/OpenHSP) scripts.",
+  "author": {
+    "name": "zakki",
+    "url": "https://github.com/zakki"
+  },
+  "repository": "https://github.com/zakki/hsp-script-skill",
+  "homepage": "https://github.com/zakki/hsp-script-skill",
+  "skills": "./skills/"
+}
