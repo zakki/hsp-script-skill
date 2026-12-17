@@ -15,6 +15,19 @@ This skill helps Codex, Claude Code, Antigravity, and Gemini CLI keep HSP-specif
 
 The primary target is the official Windows HSP 3.7 package, which is likely the most common user environment. The skill treats `hsed3.exe`, `hspcmp.exe`, `hsp3.exe`, `hsp3cl.exe`, `hsp3dish.exe`, `common/`, `sample/`, `doclib/`, and `hsphelp/` as the normal reference layout. Linux+OpenHSP source-tree usage is documented as a supplementary development and verification environment.
 
+## Before Installing (Effectiveness)
+
+> [!NOTE]
+> Fortunately (and slightly unfortunately for this repository), frontier models as of December 2026 (such as the default models in Claude Code, Codex, and Antigravity) already write HSP3 quite well out of the box. **Try working without this skill first, and only install it if vanilla results fall short.**
+
+In a small benchmark of HSPCL, compilation, and code-review tasks (12 tasks × 3 trials), vanilla agents that could run `hspcmp` / `hsp3cl` locally and self-correct already reached a 100% automated check pass rate (larger GUI, HSP3Dish, and HGIMG4 applications were not evaluated). Enabling the skill also tends to increase token usage and wall-clock time due to extra reference lookups.
+
+This skill is still useful when:
+
+- You cannot run a compiler/runtime locally and want better one-shot generation or review (fewer first-try pitfalls such as built-in command name collisions, and lower reasoning overhead).
+- You are using a smaller/faster model or one with weaker HSP3 knowledge.
+- You want consistent style conventions (such as `#deffunc` parameter naming) and Windows HSP 3.7 package / OpenHSP layout assumptions.
+
 ## Installation
 
 ### Quick Install
