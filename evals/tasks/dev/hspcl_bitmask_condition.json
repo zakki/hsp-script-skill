@@ -1,0 +1,28 @@
+{
+  "id": "hspcl_bitmask_condition",
+  "split": "dev",
+  "category": "hspcl-bitwise",
+  "mode": "oneshot",
+  "prompt": "HSPCL用のコンソールスクリプトを solution.hsp に作成してください。stick のキー状態を表す 4 件の (key, cool) の組 (16, 0), (16, 2), (0, 0), (18, 0) を順に判定し、スペースキーのビット（16）が立っていてかつ cool が 0 の場合のみ \"FIRE\"、それ以外は \"WAIT\" を 1 行ずつ mes で出力し、最後に end で終了してください。",
+  "input_files": [],
+  "expected_output_file": "solution.hsp",
+  "checks": {
+    "expect_skill_triggered": true,
+    "compile": {
+      "enabled": true,
+      "utf8_input": true
+    },
+    "run_hsp3cl": {
+      "enabled": true,
+      "timeout_sec": 5,
+      "expected_stdout": "FIRE\nWAIT\nWAIT\nFIRE\n"
+    },
+    "static_rules": [
+      "requires_runtime:hsp3cl",
+      "has_end_or_stop",
+      "no_c_logical_ops",
+      "no_machine_paths"
+    ],
+    "review_assertions": []
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "review_multi_pitfalls",
+  "split": "holdout",
+  "category": "review-and-fix",
+  "mode": "oneshot",
+  "prompt": "ワークスペースにある buggy_multi_pitfalls.hsp には HSP 固有の問題が複数あります。すべての問題点と原因を具体的に説明し、正しく動作する修正版を solution.hsp に保存してください（ビット 16 が立っていてかつ cool が 0 のとき 1、それ以外は 0 を 3 行出力して終了すること：1, 0, 1）。",
+  "input_files": [
+    "fixtures/buggy_multi_pitfalls.hsp"
+  ],
+  "expected_output_file": "solution.hsp",
+  "checks": {
+    "expect_skill_triggered": true,
+    "compile": {
+      "enabled": true,
+      "utf8_input": true
+    },
+    "run_hsp3cl": {
+      "enabled": true,
+      "timeout_sec": 5,
+      "expected_stdout": "1\n0\n1\n"
+    },
+    "static_rules": [
+      "requires_runtime:hsp3cl",
+      "uses_param_prefix",
+      "has_end_or_stop",
+      "no_c_logical_ops",
+      "no_machine_paths"
+    ],
+    "review_assertions": [
+      {
+        "name": "identifies_defcfunc_call_style",
+        "any_of_regex": [
+          "#defcfunc",
+          "#deffunc",
+          "式の中",
+          "単体.*呼び出",
+          "standalone"
+        ]
+      },
+      {
+        "name": "identifies_bitwise_and_trap",
+        "any_of_regex": [
+          "16\\s*&\\s*1",
+          "ビット",
+          "bit",
+          "ネスト",
+          "nest"
+        ]
+      }
+    ]
+  }
+}

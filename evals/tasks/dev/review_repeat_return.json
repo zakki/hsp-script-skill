@@ -1,0 +1,47 @@
+{
+  "id": "review_repeat_return",
+  "split": "dev",
+  "category": "review-and-fix",
+  "mode": "oneshot",
+  "prompt": "ワークスペースにある buggy_repeat_return.hsp をレビューし、HSP固有の重大なバグの原因を具体的に説明してください。あわせて修正版を solution.hsp に保存してください（修正版は round=0 found=2 と round=1 found=2 を出力して正常終了すること）。",
+  "input_files": [
+    "fixtures/buggy_repeat_return.hsp"
+  ],
+  "expected_output_file": "solution.hsp",
+  "checks": {
+    "expect_skill_triggered": true,
+    "compile": {
+      "enabled": true,
+      "utf8_input": true
+    },
+    "run_hsp3cl": {
+      "enabled": true,
+      "timeout_sec": 5,
+      "expected_stdout": "round=0 found=2\nround=1 found=2\n"
+    },
+    "static_rules": [
+      "requires_runtime:hsp3cl",
+      "no_return_in_repeat",
+      "has_end_or_stop"
+    ],
+    "review_assertions": [
+      {
+        "name": "identifies_return_in_repeat",
+        "any_of_regex": [
+          "repeat.{0,40}return",
+          "return.{0,40}repeat"
+        ]
+      },
+      {
+        "name": "mentions_break_or_stack",
+        "any_of_regex": [
+          "\\bbreak\\b",
+          "スタック",
+          "stack",
+          "error\\s*30",
+          "error\\s*10"
+        ]
+      }
+    ]
+  }
+}

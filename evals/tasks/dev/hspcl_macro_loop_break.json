@@ -1,0 +1,31 @@
+{
+  "id": "hspcl_macro_loop_break",
+  "split": "dev",
+  "category": "hspcl-control-flow",
+  "mode": "oneshot",
+  "prompt": "HSPCL用のコンソールスクリプトを solution.hsp に作成してください。外側を repeat 3（row = cnt）、内側を while ... wend（col = 0 から 4 までインクリメント）のネスト構造で実装してください。内側ループでは col が 1 のときは出力をスキップして次の反復へ進み、col が row + 2 以上になったら内側ループだけを抜けてください。それ以外の (row, col) を \"0:0\" の形式で 1 行ずつ mes 出力し、最後に end で終了してください。",
+  "input_files": [],
+  "expected_output_file": "solution.hsp",
+  "checks": {
+    "expect_skill_triggered": true,
+    "compile": {
+      "enabled": true,
+      "utf8_input": true
+    },
+    "run_hsp3cl": {
+      "enabled": true,
+      "timeout_sec": 5,
+      "expected_stdout": "0:0\n1:0\n1:2\n2:0\n2:2\n2:3\n"
+    },
+    "static_rules": [
+      "requires_runtime:hsp3cl",
+      "requires_regex:\\brepeat\\b",
+      "requires_regex:\\bwhile\\b",
+      "requires_regex:\\bwend\\b",
+      "has_end_or_stop",
+      "no_c_logical_ops",
+      "no_machine_paths"
+    ],
+    "review_assertions": []
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "hspcl_nested_repeat_search",
+  "split": "holdout",
+  "category": "hspcl-control-flow",
+  "mode": "oneshot",
+  "prompt": "HSPCL用のコンソールスクリプトを solution.hsp に作成してください。外側 0..2、内側 0..2 の2重 repeat ループの中で、サブルーチン（gosub）から特定の値（i=1, j=2 のときに一致）を検索して結果を返し、最終的に \"found:1,2\" の1行だけを mes で出力して end で終了してください。",
+  "input_files": [],
+  "expected_output_file": "solution.hsp",
+  "checks": {
+    "expect_skill_triggered": true,
+    "compile": {
+      "enabled": true,
+      "utf8_input": true
+    },
+    "run_hsp3cl": {
+      "enabled": true,
+      "timeout_sec": 5,
+      "expected_stdout": "found:1,2\n"
+    },
+    "static_rules": [
+      "requires_runtime:hsp3cl",
+      "has_end_or_stop",
+      "no_return_in_repeat",
+      "no_c_logical_ops",
+      "no_machine_paths"
+    ],
+    "review_assertions": []
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "hspcl_peek_cfunc",
+  "split": "dev",
+  "category": "hspcl-strings-bytes",
+  "mode": "oneshot",
+  "prompt": "HSPCL用のコンソールスクリプトを solution.hsp に作成してください。#module 内に文字列と 0 始まりのバイト位置を受け取って、その位置の 1 バイト文字コードを返す #defcfunc（名前は char_code、引数は str 型と int 型）を定義してください。メイン側で文字列 \"HSP3\" の 0, 1, 2, 3 バイト目の文字コードを 1 行ずつ mes で出力し、最後に end で終了してください。",
+  "input_files": [],
+  "expected_output_file": "solution.hsp",
+  "checks": {
+    "expect_skill_triggered": true,
+    "compile": {
+      "enabled": true,
+      "utf8_input": true
+    },
+    "run_hsp3cl": {
+      "enabled": true,
+      "timeout_sec": 5,
+      "expected_stdout": "72\n83\n80\n51\n"
+    },
+    "static_rules": [
+      "requires_runtime:hsp3cl",
+      "requires_regex:#defcfunc\\s+char_code\\s+str\\b",
+      "uses_param_prefix",
+      "has_end_or_stop",
+      "no_machine_paths"
+    ],
+    "review_assertions": []
+  }
+}

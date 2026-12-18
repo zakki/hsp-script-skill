@@ -1,0 +1,11 @@
+#runtime "hsp3cl"
+
+#const LIMIT 10
+
+limit = 4
+total = 0
+repeat limit
+    total += LIMIT + cnt
+loop
+mes total
+end

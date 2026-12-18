@@ -1,0 +1,29 @@
+{
+  "id": "hspcl_string_parse",
+  "split": "holdout",
+  "category": "hspcl-strings",
+  "mode": "oneshot",
+  "prompt": "HSPCL用のコンソールスクリプトを solution.hsp に作成してください。カンマ区切り文字列 \"12,34,56,78\" を分解して整数に変換し、合計値（180）と要素数（4）をそれぞれ1行ずつ mes で出力して end で終了してください。",
+  "input_files": [],
+  "expected_output_file": "solution.hsp",
+  "checks": {
+    "expect_skill_triggered": true,
+    "compile": {
+      "enabled": true,
+      "utf8_input": true
+    },
+    "run_hsp3cl": {
+      "enabled": true,
+      "timeout_sec": 5,
+      "expected_stdout": "180\n4\n"
+    },
+    "static_rules": [
+      "requires_runtime:hsp3cl",
+      "has_end_or_stop",
+      "no_return_in_repeat",
+      "no_c_logical_ops",
+      "no_machine_paths"
+    ],
+    "review_assertions": []
+  }
+}

@@ -1,0 +1,15 @@
+#runtime "hsp3cl"
+
+repeat 2
+    gosub *find_target
+    mes "round=" + cnt + " found=" + stat
+loop
+end
+
+*find_target
+    repeat 5
+        if cnt = 2 {
+            return cnt
+        }
+    loop
+    return -1

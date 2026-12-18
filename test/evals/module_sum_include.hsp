@@ -1,0 +1,14 @@
+#include "hsp3cl.as"
+#module
+#defcfunc array_sum array values, int count, local total
+    total = 0
+    repeat count
+        total += values(cnt)
+    loop
+    return total
+#global
+dim nums, 4
+nums = 10, 20, 30, 40
+mes array_sum(nums, 4)
+mes array_sum(nums, 0)
+end

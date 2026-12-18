@@ -1,0 +1,30 @@
+{
+  "id": "hspcl_var_vs_array_param",
+  "split": "dev",
+  "category": "hspcl-module",
+  "mode": "oneshot",
+  "prompt": "HSPCL用のコンソールスクリプトを solution.hsp に作成してください。#module 内に2つの #deffunc を定義してください：(1) add_at_ref は渡された配列要素そのものを書き換えて第2引数を加算する、(2) add_at_base は配列の先頭要素 (0) に第2引数を加算する。メイン側で整数配列 arr = 1, 2, 3 を用意し、add_at_ref arr(1), 10 と add_at_base arr(1), 100 を順に呼び出した後、arr(0), arr(1), arr(2) をカンマ区切り（101,12,3）で1行出力して end で終了してください。",
+  "input_files": [],
+  "expected_output_file": "solution.hsp",
+  "checks": {
+    "expect_skill_triggered": true,
+    "compile": {
+      "enabled": true,
+      "utf8_input": true
+    },
+    "run_hsp3cl": {
+      "enabled": true,
+      "timeout_sec": 5,
+      "expected_stdout": "101,12,3\n"
+    },
+    "static_rules": [
+      "requires_runtime:hsp3cl",
+      "requires_regex:#deffunc\\s+add_at_ref\\s+var\\b",
+      "requires_regex:#deffunc\\s+add_at_base\\s+array\\b",
+      "uses_param_prefix",
+      "has_end_or_stop",
+      "no_machine_paths"
+    ],
+    "review_assertions": []
+  }
+}

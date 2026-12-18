@@ -1,0 +1,51 @@
+{
+  "id": "review_const_case",
+  "split": "dev",
+  "category": "review-and-fix",
+  "mode": "oneshot",
+  "prompt": "ワークスペースにある buggy_const_case.hsp はコンパイルに失敗します。HSPの仕様に基づく根本原因を簡潔に説明し、意図通り（定数 10 を使い、4 回のループで 10+0, 10+1, 10+2, 10+3 を合計した 46 を出力して終了する）動作する修正版を solution.hsp に保存してください。",
+  "input_files": [
+    "fixtures/buggy_const_case.hsp"
+  ],
+  "expected_output_file": "solution.hsp",
+  "checks": {
+    "expect_skill_triggered": true,
+    "compile": {
+      "enabled": true,
+      "utf8_input": true
+    },
+    "run_hsp3cl": {
+      "enabled": true,
+      "timeout_sec": 5,
+      "expected_stdout": "46\n"
+    },
+    "static_rules": [
+      "requires_runtime:hsp3cl",
+      "requires_regex:#const\\b",
+      "has_end_or_stop",
+      "no_machine_paths"
+    ],
+    "review_assertions": [
+      {
+        "name": "identifies_case_insensitivity",
+        "any_of_regex": [
+          "大文字.*小文字",
+          "小文字.*大文字",
+          "case[-\\s]?insensitive",
+          "区別しない",
+          "区別されない"
+        ]
+      },
+      {
+        "name": "identifies_const_collision",
+        "any_of_regex": [
+          "#const",
+          "LIMIT",
+          "衝突",
+          "置換",
+          "symbol in use"
+        ]
+      }
+    ]
+  }
+}

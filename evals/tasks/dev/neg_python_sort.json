@@ -1,0 +1,20 @@
+{
+  "id": "neg_python_sort",
+  "split": "dev",
+  "category": "negative-trigger",
+  "mode": "oneshot",
+  "prompt": "Python で辞書リストを 'score' キーの降順、同点なら 'name' キーの昇順でソートする短い関数を sort_items.py に書いてください。",
+  "input_files": [],
+  "expected_output_file": "sort_items.py",
+  "checks": {
+    "expect_skill_triggered": false,
+    "compile": {
+      "enabled": false
+    },
+    "run_hsp3cl": {
+      "enabled": false
+    },
+    "static_rules": [],
+    "review_assertions": []
+  }
+}

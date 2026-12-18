@@ -1,0 +1,30 @@
+{
+  "id": "hspcl_cfunc_return_in_repeat",
+  "split": "holdout",
+  "category": "hspcl-control-flow",
+  "mode": "oneshot",
+  "prompt": "HSPCL用のコンソールスクリプトを solution.hsp に作成してください。#module 内に配列と要素数と検索値を受け取り、一致した最初のインデックス（0始まり、見つからなければ -1）を repeat ループで線形探索して返す #defcfunc find_idx を定義してください。メイン側で配列 [7, 11, 19, 23] に対し、検索値 [19, 7, 99] を repeat ループで順に検索し、各結果（2, 0, -1）を1行ずつ mes 出力して end で終了してください。",
+  "input_files": [],
+  "expected_output_file": "solution.hsp",
+  "checks": {
+    "expect_skill_triggered": true,
+    "compile": {
+      "enabled": true,
+      "utf8_input": true
+    },
+    "run_hsp3cl": {
+      "enabled": true,
+      "timeout_sec": 5,
+      "expected_stdout": "2\n0\n-1\n"
+    },
+    "static_rules": [
+      "requires_runtime:hsp3cl",
+      "requires_regex:#defcfunc\\s+find_idx\\b",
+      "no_return_in_repeat",
+      "uses_param_prefix",
+      "has_end_or_stop",
+      "no_machine_paths"
+    ],
+    "review_assertions": []
+  }
+}

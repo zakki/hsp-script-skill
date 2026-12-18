@@ -7,3 +7,8 @@ hsptmp
 .DS_Store
 Thumbs.db
 *~
+
+# Eval run artifacts and Python cache
+evals/runs/
+__pycache__/
+*.pyc

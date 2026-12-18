@@ -1,0 +1,28 @@
+{
+  "id": "hspcl_mixed_type",
+  "split": "dev",
+  "category": "hspcl-type-system",
+  "mode": "oneshot",
+  "prompt": "HSPCL用のコンソールスクリプトを solution.hsp に作成してください。整数 i を 1 から 5 まで変化させ、i を 2 で割った実数値を小数点以下1桁で \"1:0.5\" のような形式で1行ずつ mes で出力し、最後に end で終了してください。",
+  "input_files": [],
+  "expected_output_file": "solution.hsp",
+  "checks": {
+    "expect_skill_triggered": true,
+    "compile": {
+      "enabled": true,
+      "utf8_input": true
+    },
+    "run_hsp3cl": {
+      "enabled": true,
+      "timeout_sec": 5,
+      "expected_stdout": "1:0.5\n2:1.0\n3:1.5\n4:2.0\n5:2.5\n"
+    },
+    "static_rules": [
+      "requires_runtime:hsp3cl",
+      "has_end_or_stop",
+      "no_c_logical_ops",
+      "no_machine_paths"
+    ],
+    "review_assertions": []
+  }
+}
